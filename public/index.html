@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CampusKart - Campus Student Marketplace</title>
+  
+  <!-- PWA Meta Tags -->
+  <meta name="description" content="A trusted, fast, and modern student-to-student marketplace for buying and selling within your campus.">
+  <meta name="theme-color" content="#667eea">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CampusKart">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23667eea' width='100' height='100' rx='20'/><text x='50' y='68' text-anchor='middle' font-size='50' fill='white'>K</text></svg>">
+  
+  <link rel="manifest" href="manifest.json">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ========================================== -->
+  <!-- 1. SPLASH SCREEN                           -->
+  <!-- ========================================== -->
+  <section class="screen active" id="screen-splash">
+    <div class="splash-container">
+      <div class="splash-logo">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="logo-svg">
+          <defs>
+            <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#667eea" />
+              <stop offset="100%" stop-color="#764ba2" />
+            </linearGradient>
+          </defs>
+          <rect width="100" height="100" rx="24" fill="url(#logo-grad)" />
+          <path d="M30 25 L45 25 Q55 25 55 35 Q55 45 45 45 L30 45 L30 75" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          <path d="M45 45 L65 75" stroke="white" stroke-width="8" stroke-linecap="round" fill="none" />
+        </svg>
+      </div>
+      <h1 class="splash-title text-gradient">CampusKart</h1>
+      <p class="splash-tagline">Your Campus Marketplace</p>
+      <div class="splash-spinner"></div>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- 2. AUTHENTICATION SCREEN                   -->
+  <!-- ========================================== -->
+  <section class="screen" id="screen-auth">
+    <div class="auth-container">
+      <div class="auth-logo-area">
+        <h2 class="text-gradient">CampusKart</h2>
+        <p>Buy & sell securely within your college</p>
+      </div>
+      
+      <!-- Auth Tab Switcher -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login-btn">Login</button>
+        <button class="auth-tab" id="tab-register-btn">Register</button>
+        <div class="auth-tab-indicator"></div>
+      </div>
+      
+      <!-- Login Form -->
+      <form id="form-login" class="auth-form">
+        <div class="form-group">
+          <label for="login-email">College Email</label>
+          <input type="email" id="login-email" placeholder="you@college.edu (or .ac.in)" required>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-gradient btn-full">Sign In</button>
+      </form>
+      
+      <!-- Register Form -->
+      <form id="form-register" class="auth-form hidden">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" placeholder="John Doe" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-email">College Email (.edu / .ac.in)</label>
+          <input type="email" id="reg-email" placeholder="john.doe@college.edu" required>
+          <span class="field-hint">Used for automatic verification badge ✅</span>
+        </div>
+        <div class="form-group">
+          <label for="reg-phone">Phone Number (For OTP Verification)</label>
+          <input type="tel" id="reg-phone" placeholder="9876543210" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <input type="password" id="reg-password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-gradient btn-full">Create Account</button>
+      </form>
+      
+      <!-- OTP Form (Hidden Initially) -->
+      <div id="otp-section" class="auth-form hidden">
+        <div class="otp-header">
+          <h3>Verify Your Phone</h3>
+          <p>We've sent a simulated OTP code to your phone. Enter it below to unlock full student verification badge.</p>
+        </div>
+        <div class="otp-inputs">
+          <input type="text" maxlength="1" class="otp-digit" data-idx="0" placeholder="•" autofocus>
+          <input type="text" maxlength="1" class="otp-digit" data-idx="1" placeholder="•">
+          <input type="text" maxlength="1" class="otp-digit" data-idx="2" placeholder="•">
+          <input type="text" maxlength="1" class="otp-digit" data-idx="3" placeholder="•">
+        </div>
+        <div class="field-hint text-center mb-4">Simulated OTP is <strong style="color: var(--accent-cyan)">1234</strong></div>
+        <button id="btn-verify-otp" class="btn btn-gradient btn-full">Verify & Access</button>
+        <button id="btn-skip-otp" class="btn btn-glass btn-full mt-2">Skip Verification (Limited View)</button>
+      </div>
+
+      <div class="auth-footer">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
+        </svg>
+        <span>CampusKart is fully closed. Only students can trade.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- 3. HOME SCREEN                             -->
+  <!-- ========================================== -->
+  <section class="screen" id="screen-home">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <h1 class="logo-text text-gradient">CampusKart</h1>
+      </div>
+      <div class="header-actions">
+        <div class="admin-indicator hidden" id="admin-badge" onclick="navigate('#admin')">
+          <span class="badge badge-admin">Admin</span>
+        </div>
+        <button class="header-btn" id="notif-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="btn-badge hidden" id="notif-badge"></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="content-container">
+      <!-- Search area -->
+      <div class="search-section">
+        <div class="search-bar">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="search-input" placeholder="Search textbooks, tech, furniture...">
+        </div>
+      </div>
+
+      <!-- Categories Scrollable -->
+      <div class="categories-wrapper">
+        <div class="categories-scroll" id="categories-container">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Sort & Stats Row -->
+      <div class="filter-row">
+        <span class="results-count" id="results-count">Showing active deals</span>
+        <div class="sort-selector">
+          <select id="sort-select">
+            <option value="recent">Recent</option>
+            <option value="price_low">Price: Low to High</option>
+            <option value="price_high">Price: High to Low</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Safety warning -->
+      <div class="safety-compact-banner">
+        <div class="safety-icon">⚠️</div>
+        <div class="safety-text">Always meet in safe, well-lit campus spots (e.g. library lobby). Confirm OTP during meetup.</div>
+      </div>
+
+      <!-- Listings Grid -->
+      <div class="listings-grid" id="listings-grid">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- 4. LISTING DETAIL SCREEN                   -->
+  <!-- ========================================== -->
+  <section class="screen" id="screen-listing">
+    <div class="listing-detail-header">
+      <button class="back-btn" onclick="history.back()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <h2>Item Details</h2>
+      <button class="header-btn" id="share-listing-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="18" cy="5" r="3"></circle>
+          <circle cx="6" cy="12" r="3"></circle>
+          <circle cx="18" cy="19" r="3"></circle>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="listing-detail-content" id="listing-detail-content">
+      <!-- Generated by JS -->
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- 5. POST LISTING SCREEN                     -->
+  <!-- ========================================== -->
+  <section class="screen" id="screen-post">
+    <header class="top-bar">
+      <h2>List an Item</h2>
+    </header>
+
+    <div class="content-container">
+      <form id="form-post" class="post-form">
+        <!-- Image Upload -->
+        <div class="form-group">
+          <label>Add Images (Max 4)</label>
+          <div class="image-upload-wrapper" id="image-upload-wrapper">
+            <input type="file" id="image-file-input" accept="image/*" multiple class="hidden">
+            <div class="image-upload-box" id="image-upload-trigger">
+              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <span>Tap to Upload Photos</span>
+            </div>
+            <div class="image-preview-grid" id="image-preview-grid"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="post-title">Item Title</label>
+          <input type="text" id="post-title" placeholder="e.g. Scientific Calculator HP-35s" required>
+        </div>
+
+        <div class="form-group">
+          <label for="post-category">Category</label>
+          <select id="post-category" required>
+            <option value="" disabled selected>Select Category</option>
+            <option value="Books">Books</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Hostel Items">Hostel Items</option>
+            <option value="Furniture">Furniture</option>
+            <option value="Misc">Misc</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="post-price">Price (₹ INR)</label>
+          <div class="price-input-wrapper">
+            <span class="price-prefix">₹</span>
+            <input type="number" id="post-price" placeholder="499" min="0" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="post-desc">Description</label>
+          <textarea id="post-desc" rows="4" placeholder="Mention item condition, age, usage history, and where you want to meet up for delivery." required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-gradient btn-full mt-4">Publish Listing</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- 6. CHATS (MESSAGE LIST) SCREEN             -->
+  <!-- ========================================== -->
+  <section class="screen" id="screen-chats">
+    <header class="top-bar">
+      <h2>Conversations</h2>
+    </header>
+
+    <div class="content-container p-0">
+      <div id="chats-list-container" class="chats-list">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- 7. INDIVIDUAL CHAT SCREEN                  -->
+  <!-- ========================================== -->
+  <section class="screen" id="screen-chat">
+    <div class="chat-header-bar" id="chat-header-bar">
+      <!-- Rendered dynamically by JS -->
+    </div>
+
+    <!-- Active Deal Panel -->
+    <div class="deal-status-panel hidden" id="deal-status-panel">
+      <!-- Rendered dynamically by JS -->
+    </div>
+
+    <div class="messages-container" id="messages-container">
+      <!-- Rendered dynamically by JS -->
+    </div>
+
+    <div class="message-input-bar">
+      <button class="chat-media-btn" id="chat-media-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+      </button>
+      <input type="file" id="chat-media-input" accept="image/*" class="hidden">
+      <input type="text" id="message-text-input" placeholder="Type a message or share photo...">
+      <button class="chat-send-btn" id="message-send-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- 8. PROFILE & TRUST SCORE SCREEN            -->
+  <!-- ========================================== -->
+  <section class="screen" id="screen-profile">
+    <header class="top-bar">
+      <h2>My Student Profile</h2>
+      <button class="header-btn text-danger" id="logout-btn" style="background: none; border: none; font-weight: 600;">Logout</button>
+    </header>
+
+    <div class="content-container" id="profile-content">
+      <!-- Populated dynamically by JS -->
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- 9. ADMIN DASHBOARD SCREEN                  -->
+  <!-- ========================================== -->
+  <section class="screen" id="screen-admin">
+    <header class="top-bar">
+      <button class="back-btn" onclick="navigate('#home')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <h2>Admin Control</h2>
+    </header>
+
+    <div class="content-container">
+      <!-- Stats Cards -->
+      <div class="admin-stats-grid" id="admin-stats-grid">
+        <div class="stat-card">
+          <div class="stat-num" id="admin-stat-users">-</div>
+          <div class="stat-label">Total Users</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="admin-stat-listings">-</div>
+          <div class="stat-label">Active Listings</div>
+        </div>
+        <div class="stat-card danger">
+          <div class="stat-num" id="admin-stat-reports">-</div>
+          <div class="stat-label">Pending Reports</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-tab="users">Users</button>
+        <button class="admin-tab" data-tab="listings">Listings</button>
+        <button class="admin-tab" data-tab="reports">Reports</button>
+      </div>
+
+      <!-- Tab Content Area -->
+      <div class="admin-tab-content">
+        <!-- Users Tab -->
+        <div class="admin-pane active" id="pane-users">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Contact</th>
+                  <th>Trust</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="table-users-body">
+                <!-- JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Listings Tab -->
+        <div class="admin-pane" id="pane-listings">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Seller</th>
+                  <th>Price</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="table-listings-body">
+                <!-- JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div class="admin-pane" id="pane-reports">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Reporter</th>
+                  <th>Accused</th>
+                  <th>Reason</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="table-reports-body">
+                <!-- JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- BOTTOM NAVIGATION BAR                      -->
+  <!-- ========================================== -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <a href="#home" class="nav-item active" id="nav-item-home">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+      </svg>
+      <span>Browse</span>
+    </a>
+    <a href="#post" class="nav-item" id="nav-item-post">
+      <div class="nav-post-circle">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </div>
+      <span>Sell</span>
+    </a>
+    <a href="#chats" class="nav-item" id="nav-item-chats">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+      <span class="nav-badge hidden" id="chat-notif-dot"></span>
+      <span>Chats</span>
+    </a>
+    <a href="#profile" class="nav-item" id="nav-item-profile">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+  <!-- ========================================== -->
+  <!-- TOAST NOTIFICATION CONTAINER               -->
+  <!-- ========================================== -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ========================================== -->
+  <!-- MODAL OVERLAY INTERFACES                   -->
+  <!-- ========================================== -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-content" id="modal-content-area">
+      <!-- Filled by JS dynamically -->
+    </div>
+  </div>
+
+  <!-- JS Logic -->
+  <script src="app.js" defer></script>
+  
+  <script>
+    // Service Worker Registration for PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(reg => console.log('ServiceWorker registered successfully', reg.scope))
+          .catch(err => console.log('ServiceWorker registration failed: ', err));
+      });
+    }
+  </script>
+</body>
+</html>
